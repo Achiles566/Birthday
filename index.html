@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>CELESTIA — A Birthday Universe</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Hanken+Grotesk:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --gold: #e9c987;
+      --pink: #ff9fc6;
+      --bg: #070a24;
+      color-scheme: dark;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Hanken Grotesk', system-ui, sans-serif
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: #fff4dd;
+      font-family: var(--sans)
+    }
+
+    canvas#c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    .p {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden
+    }
+
+    .p.split {
+      justify-content: space-between;
+      padding: 16vh 24px calc(14vh + env(safe-area-inset-bottom, 0px))
+    }
+
+    #p-intro {
+      opacity: 1;
+      visibility: visible
+    }
+
+    h1,
+    h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      margin: 0;
+      color: #fff1cf;
+      text-shadow: 0 0 40px rgba(233, 201, 135, .45)
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 9vw, 6.4rem);
+      line-height: 1.02;
+      letter-spacing: .03em;
+      perspective: 600px
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 4.6vw, 2.8rem);
+      letter-spacing: .04em
+    }
+
+    .w {
+      display: inline-block;
+      white-space: nowrap;
+      margin: 0 .14em
+    }
+
+    .w i {
+      display: inline-block;
+      font-style: normal
+    }
+
+    .sub {
+      font-weight: 300;
+      font-size: clamp(1rem, 2.4vw, 1.35rem);
+      letter-spacing: .08em;
+      margin: 18px 0 0;
+      color: #f5dcc0;
+      max-width: 34ch
+    }
+
+    .btn {
+      pointer-events: auto;
+      cursor: pointer;
+      font: 500 .85rem var(--sans);
+      letter-spacing: .24em;
+      color: var(--gold);
+      background: rgba(233, 201, 135, .1);
+      border: 1px solid var(--gold);
+      padding: 15px 32px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background .3s, box-shadow .3s
+    }
+
+    .btn:hover {
+      background: rgba(233, 201, 135, .22);
+      box-shadow: 0 0 30px rgba(233, 201, 135, .4)
+    }
+
+    .btn:focus-visible,
+    #nav button:focus-visible {
+      outline: 2px solid var(--pink);
+      outline-offset: 3px
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: default
+    }
+
+    .paper {
+      max-width: 640px;
+      padding: 46px 40px;
+      background: rgba(255, 244, 220, .07);
+      border: 1px solid rgba(233, 201, 135, .4);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 90px rgba(233, 201, 135, .22);
+      animation: fl 7s ease-in-out infinite
+    }
+
+    .paper h2 {
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      letter-spacing: .22em;
+      margin-bottom: 26px
+    }
+
+    #msg {
+      font-family: var(--serif);
+      font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+      line-height: 1.65;
+      margin: 0
+    }
+
+    @keyframes fl {
+      50% {
+        transform: translateY(-12px) rotate(-.5deg)
+      }
+    }
+
+    #top {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      right: 14px;
+      display: flex;
+      gap: 10px;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden
+    }
+
+    #top.on,
+    #nav.on {
+      opacity: 1;
+      visibility: visible
+    }
+
+    #top button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--gold);
+      font: 400 .75rem var(--sans);
+      letter-spacing: .14em;
+      background: rgba(7, 10, 36, .55);
+      border: 1px solid rgba(233, 201, 135, .45);
+      border-radius: 999px;
+      padding: 9px 16px;
+      backdrop-filter: blur(8px)
+    }
+
+    #viz {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 22px
+    }
+
+    #viz b {
+      width: 3px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 2px
+    }
+
+    #nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 0 12px;
+      z-index: 5;
+      opacity: 0;
+      visibility: hidden
+    }
+
+    #nav button {
+      cursor: pointer;
+      color: #d9c9ff;
+      font: 400 .72rem var(--sans);
+      letter-spacing: .12em;
+      background: rgba(7, 10, 36, .55);
+      border: 1px solid rgba(180, 160, 255, .3);
+      border-radius: 999px;
+      padding: 8px 14px;
+      backdrop-filter: blur(8px)
+    }
+
+    #nav button.a {
+      color: #1a1030;
+      background: var(--gold);
+      border-color: var(--gold)
+    }
+
+    #flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #fff6d8, #e9c987 70%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6
+    }
+
+    #lb {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(5, 6, 22, .88);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      cursor: pointer;
+      padding: 20px
+    }
+
+    #lb img {
+      max-width: min(90vw, 560px);
+      max-height: 70vh;
+      border: 8px solid var(--gold);
+      box-shadow: 0 0 80px rgba(233, 201, 135, .4)
+    }
+
+    #lb p {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      margin: 0
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .paper {
+        animation: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+  <section class="p split" id="p-intro">
+    <h2>Something magical is waiting for you...</h2><button class="btn" id="open">OPEN YOUR GIFT</button>
+  </section>
+  <section class="p" id="p-hero">
+    <h1 id="h1"></h1>
+    <p class="sub" id="sub"></p>
+  </section>
+  <section class="p split" id="p-cake">
+    <h2 id="wishText" style="opacity:0;visibility:hidden">MAY ALL YOUR WISHES COME TRUE!</h2><button class="btn"
+      id="wish">MAKE A WISH</button>
+  </section>
+  <section class="p split" id="p-gallery">
+    <h2>Memory Gallery</h2>
+  </section>
+  <section class="p" id="p-letter">
+    <div class="paper">
+      <h2>A LITTLE MESSAGE FOR YOU</h2>
+      <p id="msg"></p>
+    </div>
+  </section>
+  <section class="p" id="p-finale" style="justify-content:flex-start;padding-top:11vh">
+    <h1 id="h2f"></h1>
+    <p class="sub" id="fin"></p>
+  </section>
+  <div id="top"><button id="mus" aria-label="Toggle music"><span
+        id="viz"><b></b><b></b><b></b><b></b><b></b></span>MUSIC</button><button id="rep">REPLAY</button></div>
+  <div id="nav"></div>
+  <div id="flash"></div>
+  <div id="lb"><img alt="">
+    <p></p>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    /* ===== birthdayConfig — edit this block to personalize ===== */
+    const CONFIG = {
+      name: "Saturo",
+      subtitle: "A universe of happiness, created just for you.",
+      finalLine: "May your next chapter be your most beautiful one yet.",
+      message: "Today is a celebration of you. May your days be filled with happiness, your heart with beautiful memories, and your future with endless possibilities. You deserve all the wonderful things life has to offer. Happy Birthday!",
+      photos: [ // put image paths here; a placeholder shows if a file is missing
+        { src: "images/photo1.jpg", caption: "Where it all began" }, { src: "images/photo2.jpg", caption: "Laughing until it hurt" },
+        { src: "images/photo3.jpg", caption: "A day to remember" }, { src: "images/photo4.jpg", caption: "Golden hour" },
+        { src: "images/photo5.jpg", caption: "Better together" }, { src: "images/photo6.jpg", caption: "Here's to what's next" }],
+      music: "", // optional audio file path, e.g. "audio/song.mp3". Empty = soft built-in melody
+      colors: { bg: "#070a24", violet: "#5b34b0", gold: "#e9c987", pink: "#ff9fc6" }
+    };
+    /* ===== setup ===== */
+    const $ = s => document.querySelector(s), C = CONFIG, rn = (a, b) => a + Math.random() * (b - a), col = k => new THREE.Color(C.colors[k]);
+    document.documentElement.style.setProperty('--gold', C.colors.gold); document.documentElement.style.setProperty('--pink', C.colors.pink);
+    const low = /Mobi|Android/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 4) <= 4;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; if (reduce) gsap.globalTimeline.timeScale(6);
+    const R = new THREE.WebGLRenderer({ canvas: $('#c'), antialias: !low, powerPreference: 'high-performance' });
+    let pr = Math.min(devicePixelRatio, low ? 1 : 1.5); R.setPixelRatio(pr);
+    const S = new THREE.Scene(); S.background = col('bg'); S.fog = new THREE.FogExp2(col('bg'), .012);
+    const cam = new THREE.PerspectiveCamera(55, 1, .1, 300), base = new THREE.Vector3(0, .8, 13), look = new THREE.Vector3(0, 0, 0);
+    function size() { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 78 : 55; cam.updateProjectionMatrix() }
+    addEventListener('resize', size); size();
+    S.add(new THREE.AmbientLight(0x9a9cff, .6));
+    const key = new THREE.DirectionalLight(0xffe2a8, 1.1); key.position.set(5, 10, 8); S.add(key);
+    const X = { hero: 0, cake: 40, gallery: 80, letter: 120, finale: 160 };
+    Object.values(X).forEach(x => { const l = new THREE.PointLight(0xffd9a0, 1, 35); l.position.set(x, 5, 7); S.add(l) });
+    const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, metalness: .2, roughness: .5 }, o));
+    const GOLD = mat(C.colors.gold, { metalness: .7, roughness: .28, emissive: C.colors.gold, emissiveIntensity: .18 });
+    const PINK = mat(C.colors.pink, { emissive: C.colors.pink, emissiveIntensity: .3 });
+    const GT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(.3, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c) })();
+    function pts(n, fn, size, color, op = 1) { const p = new Float32Array(n * 3); for (let i = 0; i < n; i++)p.set(fn(), i * 3); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const o = new THREE.Points(g, new THREE.PointsMaterial({ size, map: GT, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); o.frustumCulled = false; S.add(o); return o }
+    pts(low ? 900 : 2000, () => [rn(-40, 200), rn(-45, 45), rn(-70, -8)], .7, 0xffffff, .9);
+    const dust = pts(low ? 250 : 600, () => [rn(-10, 180), rn(-12, 12), rn(-12, 8)], .28, col('gold'), .8);
+    const sprite = (c, s) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: GT, color: c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); m.scale.set(s, s, 1); return m };
+    /* particle bursts (shared by gift, cake, fireworks) */
+    const bursts = [];
+    function burst(o, n, spd, grav, cols, size, life = 2.4) {
+      const pos = new Float32Array(n * 3), vel = new Float32Array(n * 3), cl = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos.set([o.x, o.y, o.z], i * 3); const th = Math.random() * 6.283, ph = Math.acos(rn(-1, 1)), s = spd * rn(.3, 1); vel.set([Math.sin(ph) * Math.cos(th) * s, Math.cos(ph) * s, Math.sin(ph) * Math.sin(th) * s], i * 3); const c = new THREE.Color(cols[i % cols.length]); cl.set([c.r, c.g, c.b], i * 3) }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(cl, 3));
+      const p = new THREE.Points(g, new THREE.PointsMaterial({ size, map: GT, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); p.frustumCulled = false; S.add(p); bursts.push({ p, vel, grav, t: 0, life })
+    }
+    function updBursts(dt) { for (let i = bursts.length - 1; i >= 0; i--) { const b = bursts[i]; b.t += dt; const a = b.p.geometry.attributes.position, v = b.vel; for (let j = 0; j < a.count; j++) { v[j * 3 + 1] -= b.grav * dt; a.array[j * 3] += v[j * 3] * dt; a.array[j * 3 + 1] += v[j * 3 + 1] * dt; a.array[j * 3 + 2] += v[j * 3 + 2] * dt } a.needsUpdate = true; b.p.material.opacity = Math.max(0, 1 - b.t / b.life); if (b.t > b.life) killBurst(i) } }
+    function killBurst(i) { const b = bursts[i]; S.remove(b.p); b.p.geometry.dispose(); b.p.material.dispose(); bursts.splice(i, 1) }
+    /* ===== gift ===== */
+    const gift = new THREE.Group(); S.add(gift);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 3), GOLD); gift.add(body);
+    const lid = new THREE.Group(); gift.add(lid); lid.position.y = 1.4;
+    lid.add(new THREE.Mesh(new THREE.BoxGeometry(3.3, .6, 3.3), GOLD));
+    [[3.05, 2.25, .5, 0], [.5, 2.25, 3.05, 0]].forEach(d => { const r = new THREE.Mesh(new THREE.BoxGeometry(d[0], d[1], d[2]), PINK); gift.add(r) });
+    [[3.35, .62, .5], [.5, .62, 3.35]].forEach(d => lid.add(new THREE.Mesh(new THREE.BoxGeometry(...d), PINK)));
+    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.TorusGeometry(.5, .14, 12, 28), PINK); b.position.set(s * .55, .55, 0); b.rotation.y = Math.PI / 2; b.rotation.x = s * .5; lid.add(b) }
+    const glow = sprite(0xffe6a8, 1); glow.scale.set(0, 0, 1); glow.position.y = 1.2; gift.add(glow);
+    const rings = new THREE.Group(); S.add(rings);
+    [3.8, 4.5, 5.2].forEach((r, i) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r, .03, 8, 96), i == 1 ? PINK : GOLD); t.rotation.set(1.2 + i * .5, i * .6, 0); rings.add(t) });
+    /* ===== hero decor ===== */
+    const hero = new THREE.Group(); hero.visible = false; S.add(hero); const floaters = [];
+    const ss = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .45 : 1, a = i / 10 * 6.283 + 1.57; i ? ss.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ss.moveTo(Math.cos(a) * r, Math.sin(a) * r) } ss.closePath();
+    const starG = new THREE.ExtrudeGeometry(ss, { depth: .3, bevelEnabled: false }); starG.center();
+    const hs = new THREE.Shape(); hs.moveTo(0, -1); hs.bezierCurveTo(-.2, -.7, -1, -.2, -1, .35); hs.bezierCurveTo(-1, .9, -.3, 1.1, 0, .6); hs.bezierCurveTo(.3, 1.1, 1, .9, 1, .35); hs.bezierCurveTo(1, -.2, .2, -.7, 0, -1);
+    const heartG = new THREE.ExtrudeGeometry(hs, { depth: .35, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 2 }); heartG.center();
+    function flower() { const g = new THREE.Group(), pm = mat('#ffe3ee', { emissive: C.colors.pink, emissiveIntensity: .25 }); for (let i = 0; i < 6; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 8), pm); p.scale.set(.45, 1, .2); const a = i / 6 * 6.283; p.position.set(Math.cos(a) * .55, Math.sin(a) * .55, 0); p.rotation.z = a - 1.57; g.add(p) } g.add(new THREE.Mesh(new THREE.SphereGeometry(.25, 12, 10), GOLD)); return g }
+    function fl(m, s) { const a = rn(0, 6.283), rx = rn(4.5, 10), x = Math.cos(a) * rx, y = Math.sin(a) * rn(2.5, 5.5), z = rn(-5, 2); m.position.set(x, y, z); m.scale.setScalar(s); m.userData = { y, s, sp: rn(.5, 1.2), ph: rn(0, 6), rot: rn(.2, .7) }; hero.add(m); floaters.push(m) }
+    for (let i = 0; i < 8; i++)fl(new THREE.Mesh(starG, GOLD), rn(.35, .6));
+    for (let i = 0; i < 6; i++)fl(new THREE.Mesh(heartG, PINK), rn(.35, .5));
+    for (let i = 0; i < 5; i++)fl(flower(), rn(.5, .8));
+    for (let i = 0; i < 12; i++)fl(sprite(i % 2 ? 0xffd9a0 : 0xffb3d1, 1), rn(.8, 1.6));
+    const risers = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(heartG, PINK); const s = rn(.3, .6); m.scale.setScalar(s); m.position.set(X.finale + rn(-14, 14), rn(-8, 12), rn(-12, -2)); m.userData = { sp: rn(.5, 1.2) }; S.add(m); risers.push(m) }
+    /* ===== cake ===== */
+    const cake = new THREE.Group(); cake.position.set(X.cake, -1.6, 0); S.add(cake);
+    const cream = mat('#fff3ea', { roughness: .6 }), pink = mat(C.colors.pink, { roughness: .5 }), red = mat('#d9243f', { roughness: .35 }), green = mat('#3f9a4a');
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, .15, 48), GOLD); plate.position.y = -.08; cake.add(plate);
+    [[2.7, 1.1, cream, 0], [2, 1, pink, 1.1], [1.3, .9, cream, 2.1]].forEach(([r, h, m, y]) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 48), m); c.position.y = y + h / 2; cake.add(c); const t = new THREE.Mesh(new THREE.TorusGeometry(r, .11, 10, 48), cream); t.rotation.x = 1.57; t.position.y = y + h; cake.add(t) });
+    const band = new THREE.Mesh(new THREE.TorusGeometry(2.72, .06, 8, 48), GOLD); band.rotation.x = 1.57; band.position.y = .25; cake.add(band);
+    function berry(r, y, a, s) { const b = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(.24 * s, 12, 10), red); m.scale.y = 1.25; b.add(m); const l = new THREE.Mesh(new THREE.SphereGeometry(.12 * s, 8, 6), green); l.scale.y = .4; l.position.y = .3 * s; b.add(l); b.position.set(Math.cos(a) * r, y + .2, Math.sin(a) * r); cake.add(b) }
+    for (let i = 0; i < 8; i++)berry(2.35, 1.1, i / 8 * 6.283, 1); for (let i = 0; i < 6; i++)berry(1.65, 2.1, i / 6 * 6.283 + .3, .8);
+    const flames = [], flick = { v: 1 }, cakeLight = new THREE.PointLight(0xffb36b, 1.6, 14); cakeLight.position.set(0, 4.4, 0); cake.add(cakeLight);
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * 6.283, x = Math.cos(a) * .65, z = Math.sin(a) * .65; const c = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .75, 10), i % 2 ? GOLD : PINK); c.position.set(x, 3.38, z); cake.add(c);
+      const f = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffc35e })); f.position.set(x, 3.9, z); f.userData = { k: 1 }; const g = sprite(0xffa84a, 4); f.add(g); cake.add(f); flames.push(f)
+    }
+    /* ===== gallery ===== */
+    const gal = new THREE.Group(); gal.position.set(X.gallery, 0, 0); S.add(gal); const frames = [];
+    C.photos.slice(0, 6).forEach((p, i) => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 640; const x = cv.getContext('2d');
+      const draw = () => { const g = x.createLinearGradient(0, 0, 512, 640); g.addColorStop(0, C.colors.violet); g.addColorStop(1, C.colors.pink); x.fillStyle = g; x.fillRect(0, 0, 512, 640); x.fillStyle = 'rgba(255,244,220,.9)'; x.textAlign = 'center'; x.font = '140px serif'; x.fillText('✦', 256, 300); x.font = '34px Georgia'; x.fillText(p.caption, 256, 400) }; draw();
+      const tex = new THREE.CanvasTexture(cv); const img = new Image(); img.onload = () => { const k = Math.max(512 / img.width, 640 / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, (512 - w) / 2, (640 - h) / 2, w, h); tex.needsUpdate = true; fr.userData.loaded = true }; img.src = p.src;
+      const fr = new THREE.Group(), col_ = i % 3, row = i < 3 ? 1 : 0; fr.add(new THREE.Mesh(new THREE.BoxGeometry(3.3, 4.1, .14), GOLD));
+      const ph = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.62), new THREE.MeshBasicMaterial({ map: tex })); ph.position.z = .08; ph.userData.i = i; fr.add(ph);
+      fr.position.set((col_ - 1) * 4.4, row ? 2.5 : -2.5, 0); fr.rotation.y = (1 - col_) * .18; fr.userData = { y: fr.position.y, ry: fr.rotation.y, ph: i, hov: 0, img: p.src, cap: p.caption, cv, ph }; gal.add(fr); frames.push(fr)
+    });
+    /* ===== text helpers & panels ===== */
+    function split(el, lines) { el.innerHTML = lines.map(l => '<div>' + l.split(' ').map(w => '<span class="w">' + [...w].map(c => '<i>' + c + '</i>').join('') + '</span>').join('') + '</div>').join('') }
+    split($('#h1'), ['HAPPY BIRTHDAY,', C.name]); split($('#h2f'), ['HAPPY BIRTHDAY,', C.name + '!']);
+    $('#sub').textContent = C.subtitle; $('#fin').textContent = C.finalLine;
+    $('#msg').innerHTML = C.message.split(' ').map(w => '<span>' + w + '</span>').join(' ');
+    const order = ['hero', 'cake', 'gallery', 'letter', 'finale'], labels = ['Welcome', 'Cake', 'Memories', 'Letter', 'Finale'], P = {};
+    ['intro', ...order].forEach(k => P[k] = $('#p-' + k));
+    const camPos = { hero: [0, .8, 11], cake: [40, 3, 12], gallery: [80, .3, 12.5], letter: [120, 0, 9], finale: [160, 2, 15] };
+    let stage = -1, unlocked = false, wished = false, fwT = 0, lbOpen = false;
+    const nav = $('#nav'); order.forEach((k, i) => { const b = document.createElement('button'); b.textContent = labels[i]; b.onclick = () => go(i); nav.appendChild(b) });
+    const fwCols = [C.colors.gold, C.colors.pink, '#9ec5ff', '#c7a0ff', '#ffffff'];
+    const E = {
+      hero() { gsap.fromTo('#h1 i', { opacity: 0, y: 40, rotateX: -80 }, { opacity: 1, y: 0, rotateX: 0, stagger: .04, duration: 1, delay: 1.2 }); gsap.fromTo('#sub', { opacity: 0 }, { opacity: 1, duration: 1.6, delay: 2.4 }) },
+      cake() { }, gallery() { },
+      letter() { gsap.fromTo('#msg span', { opacity: 0, y: 8, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', stagger: .12, duration: .8, delay: 1.6 }) },
+      finale() {
+        gsap.fromTo('#h2f i', { opacity: 0, y: 40, rotateX: -80 }, { opacity: 1, y: 0, rotateX: 0, stagger: .04, duration: 1, delay: 1.2 }); gsap.fromTo('#fin', { opacity: 0 }, { opacity: 1, duration: 1.6, delay: 2.4 });
+        const fx = X.finale; fwT = setInterval(() => {
+          if (document.hidden) return; burst({ x: fx + rn(-14, 14), y: rn(2, 9), z: rn(-10, -2) }, low ? 90 : 170, rn(5, 8), 2.2, [fwCols[Math.floor(rn(0, 5))], '#fff1c4'], .5, 2.2);
+          if (Math.random() < .5) burst({ x: fx + rn(-12, 12), y: 12, z: rn(-4, 0) }, low ? 40 : 80, 2.5, 3, [C.colors.gold, '#fff1c4'], .4, 3.5)
+        }, reduce ? 1800 : 520)
+      }
+    };
+    function go(n) {
+      if (!unlocked || n === stage || n < 0 || n > 4 || lbOpen) return; const k = order[n]; clearInterval(fwT); fwT = 0;
+      if (stage >= 0) gsap.to(P[order[stage]], { autoAlpha: 0, duration: .5 }); stage = n;
+      gsap.to(base, { x: camPos[k][0], y: camPos[k][1], z: camPos[k][2], duration: 2.2, ease: 'power3.inOut', overwrite: true });
+      gsap.to(look, { x: X[k], y: k === 'finale' ? 3 : .4, z: 0, duration: 2.2, ease: 'power3.inOut', overwrite: true });
+      gsap.fromTo(P[k], { autoAlpha: 0 }, { autoAlpha: 1, duration: .8, delay: 1.2 }); E[k]();
+      [...nav.children].forEach((b, i) => b.classList.toggle('a', i === n))
+    }
+    addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(stage + 1); if (e.key === 'ArrowLeft') go(stage - 1); if (e.key === 'Escape') closeLb() });
+    /* gift open sequence */
+    function showHero() { hero.visible = true; hero.children.forEach((m, i) => { const s = m.userData.s; gsap.fromTo(m.scale, { x: 0, y: 0, z: 0 }, { x: s, y: s, z: s, duration: 1.4, delay: i * .04, ease: 'back.out(1.5)' }) }) }
+    $('#open').onclick = () => {
+      $('#open').disabled = true; gsap.to(P.intro, { autoAlpha: 0, duration: .8 });
+      gsap.timeline({ onComplete: () => { unlocked = true; nav.classList.add('on'); $('#top').classList.add('on'); go(0) } })
+        .to(base, { y: 1.4, z: 6.4, duration: 2.2, ease: 'power3.inOut' })
+        .to(lid.position, { y: 3.4, duration: 1, ease: 'power2.out' }, '-=.2').to(lid.rotation, { z: .6, x: -.3, duration: 1 }, '<').to(glow.scale, { x: 10, y: 10, duration: 1 }, '<')
+        .add(() => burst({ x: 0, y: .6, z: 0 }, low ? 300 : 700, 10, 1, [C.colors.gold, C.colors.pink, '#ffffff'], .4, 3), '<')
+        .to('#flash', { opacity: 1, duration: .6 }, '+=.15')
+        .add(() => { gift.visible = false; glow.scale.set(0, 0, 1); showHero() })
+        .to('#flash', { opacity: 0, duration: 1.6 })
+    };
+    /* wish */
+    $('#wish').onclick = () => {
+      if (wished) return; wished = true; gsap.to('#wish', { autoAlpha: 0, duration: .4 }); const top = { x: X.cake, y: 2.4, z: 0 };
+      gsap.timeline().to(base, { y: 4.4, z: 7.8, duration: 1.8, ease: 'power2.inOut' }).to(flick, { v: 3.5, duration: 1.4 }, '<')
+        .add(() => { flames.forEach((f, i) => gsap.to(f.userData, { k: 0, duration: .4, delay: i * .25 })); gsap.to(cakeLight, { intensity: 0, duration: 1.4 }) }, '+=.1')
+        .add(() => burst(top, 40, 1, -.8, ['#999999', '#cccccc'], .7, 3), '+=1.3')
+        .add(() => { burst(top, low ? 180 : 400, 9, 5, ['#ff6b9d', '#ffd36e', '#7be0ff', '#b79bff', '#ffffff'], .45, 3.6); burst(top, low ? 80 : 180, 6, 3, [C.colors.gold], .5, 3.6); gsap.to(base, { y: 3, z: 12, duration: 2.4, ease: 'power2.inOut' }) }, '+=.3')
+        .fromTo('#wishText', { autoAlpha: 0, y: 20, scale: .92 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.2 }, '<+.2')
+    };
+    /* gallery interaction */
+    const ray = new THREE.Raycaster(), lb = $('#lb'); let tx = 0, ty = 0, mx = 0, my = 0, hovered = null;
+    addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5) * 2; ty = -(e.clientY / innerHeight - .5) * 2 });
+    function pick() { ray.setFromCamera({ x: tx, y: ty }, cam); const h = ray.intersectObjects(frames.map(f => f.userData.ph))[0]; return h ? frames[h.object.userData.i] : null }
+    $('#c').addEventListener('click', e => {
+      tx = (e.clientX / innerWidth - .5) * 2; ty = -(e.clientY / innerHeight - .5) * 2; if (stage !== 2 || lbOpen) return; const f = pick(); if (!f) return;
+      let src = f.userData.cv.toDataURL; try { src = f.userData.cv.toDataURL('image/jpeg', .9) } catch (_) { src = f.userData.img }
+      lb.querySelector('img').src = src; lb.querySelector('p').textContent = f.userData.cap; lbOpen = true; gsap.fromTo(lb, { autoAlpha: 0 }, { autoAlpha: 1, duration: .4 }); gsap.fromTo(lb.querySelector('img'), { scale: .7, rotateY: -40 }, { scale: 1, rotateY: 0, duration: .7, ease: 'back.out(1.4)' })
+    });
+    function closeLb() { if (!lbOpen) return; lbOpen = false; gsap.to(lb, { autoAlpha: 0, duration: .3 }) } lb.onclick = closeLb;
+    /* ===== music (optional file, else soft generated melody) ===== */
+    let ac, an, master, audioEl, synT = 0, musicOn = false, step = 0; const arr = new Uint8Array(32), bars = [...document.querySelectorAll('#viz b')];
+    const sc = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+    function tone(f, d, type, g) { const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .05); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(master); o.start(t); o.stop(t + d + .1) }
+    function synth() { clearInterval(synT); synT = setInterval(() => { tone(sc[Math.floor(rn(0, 7))], 1.8, 'triangle', .14); if (step++ % 8 === 0) [130.8, 196, 261.6].forEach(f => tone(f, 4.5, 'sine', .08)) }, 520) }
+    function initAudio() {
+      ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 64; master = ac.createGain(); master.gain.value = .5; master.connect(an); an.connect(ac.destination);
+      if (C.music) { audioEl = new Audio(C.music); audioEl.loop = true; audioEl.onerror = () => { audioEl = null; if (musicOn) synth() }; try { ac.createMediaElementSource(audioEl).connect(master) } catch (_) { } }
+    }
+    $('#mus').onclick = () => { if (!ac) initAudio(); if (!musicOn) { ac.resume(); musicOn = true; if (audioEl) audioEl.play().catch(() => { audioEl = null; synth() }); else synth() } else { musicOn = false; clearInterval(synT); if (audioEl) audioEl.pause(); ac.suspend(); bars.forEach(b => b.style.height = '4px') } };
+    /* ===== replay ===== */
+    $('#rep').onclick = () => {
+      clearInterval(fwT); gsap.globalTimeline.clear(); for (let i = bursts.length - 1; i >= 0; i--)killBurst(i); closeLb();
+      stage = -1; unlocked = false; wished = false; base.set(0, .8, 13); look.set(0, 0, 0); gift.visible = true; lid.position.y = 1.4; lid.rotation.set(0, 0, 0); glow.scale.set(0, 0, 1); hero.visible = false;
+      flames.forEach(f => f.userData.k = 1); flick.v = 1; cakeLight.intensity = 1.6;
+      gsap.set(Object.values(P), { autoAlpha: 0 }); gsap.set(P.intro, { autoAlpha: 1 }); gsap.set('#wish', { autoAlpha: 1 }); gsap.set('#wishText', { autoAlpha: 0 }); gsap.set('#flash', { opacity: 0 });
+      $('#open').disabled = false; nav.classList.remove('on'); $('#top').classList.remove('on');[...nav.children].forEach(b => b.classList.remove('a'))
+    };
+    /* ===== loop ===== */
+    let last = performance.now(), acc = 0, fr = 0, run = true;
+    function loop(now) {
+      if (document.hidden) { run = false; return } requestAnimationFrame(loop); const dt = Math.min((now - last) / 1000, .05), t = now / 1000; last = now;
+      acc += dt; fr++; if (acc > 2) { if (fr / acc < 40 && pr > .75) { pr -= .25; R.setPixelRatio(pr); size() } acc = fr = 0 }
+      mx += (tx - mx) * .05; my += (ty - my) * .05; let bx = base.x; if (stage === 4 && !reduce) bx += Math.sin(t * .25) * 7;
+      cam.position.set(bx + (reduce ? 0 : mx * 1.5), base.y + (reduce ? 0 : my * .8), base.z); cam.lookAt(look);
+      gift.rotation.y += dt * .3; gift.position.y = -.3 + Math.sin(t) * .2; rings.children.forEach((r, i) => r.rotation.z += dt * (.15 + i * .1));
+      dust.position.y = Math.sin(t * .4) * .5; dust.rotation.y = Math.sin(t * .1) * .05;
+      floaters.forEach(m => { const u = m.userData; m.position.y = u.y + Math.sin(t * u.sp + u.ph) * .5; m.rotation.y += dt * u.rot });
+      risers.forEach(m => { m.position.y += dt * (.6 + m.userData.sp * .4); if (m.position.y > 13) m.position.y = -8; m.rotation.y += dt * .6 });
+      cake.rotation.y += dt * .25;
+      flames.forEach((f, i) => { const k = f.userData.k; f.scale.set(k * (1 + Math.sin(t * (12 + i) + i) * .12 * flick.v), k * 1.6 * (1 + Math.sin(t * 9 + i) * .15 * flick.v), k * (1 + Math.sin(t * (12 + i) + i) * .12 * flick.v)) });
+      if (stage === 2 && !lbOpen) { const h = pick(); hovered = h; $('#c').style.cursor = h ? 'pointer' : 'default' } else hovered = null;
+      frames.forEach((f, i) => { const u = f.userData; u.hov += ((f === hovered ? 1 : 0) - u.hov) * .12; f.position.y = u.y + Math.sin(t * .8 + i) * .18; f.rotation.y = u.ry + Math.sin(t * .5 + i) * .06; f.scale.setScalar(1 + u.hov * .1) });
+      if (musicOn && an) { an.getByteFrequencyData(arr); bars.forEach((b, i) => b.style.height = (4 + arr[i * 3 + 1] / 255 * 22) + 'px') }
+      updBursts(dt); R.render(S, cam)
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !run) { run = true; last = performance.now(); requestAnimationFrame(loop) } });
+    requestAnimationFrame(loop);
+  </script>
+</body>
+
+</html>
